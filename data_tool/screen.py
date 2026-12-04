@@ -1,20 +1,3 @@
-"""Sàng lọc ảnh web bằng CLIP: ảnh không giống "ảnh chụp hoa X" chuyển sang data/removed/clip/<loài>/ để duyệt lại.
-
-CLIP (của OpenAI) đã học hàng trăm triệu cặp ảnh – câu mô tả, nên cho biết một ảnh khớp với câu nào nhất.
-Mỗi ảnh được so với các câu trong PROMPTS: ảnh của từng loài trong 5 loài, và vài kiểu ảnh không dùng được
-(bãi cỏ, luống vườn nhiều loài, nhà cửa, tranh vẽ…). Điểm của ảnh = xác suất CLIP chọn câu đúng loài của ảnh.
-Điểm dưới THRESHOLD thì chuyển ảnh đi.
-
-CLIP chỉ là máy đoán, nên đây là bước giảm việc chứ không thay người duyệt:
-  - Xem data/removed/clip/<loài>/: ảnh dùng được thì kéo về data/clean/<loài>/, còn lại để nguyên.
-  - Lướt nhanh data/clean/<loài>/: ảnh hỏng còn sót thì kéo vào data/removed/manual/<loài>/.
-split.py xem file đang nằm ở đâu để ghi trạng thái (kept / clip / manual), nên không cần ghi chép gì.
-
-Chạy sau clean.py:  python data_tool/screen.py
-Chạy lại được: ảnh đã chấm (có trong data/clip_scores.csv) thì bỏ qua, nên ảnh đã kéo về không bị chuyển đi lần nữa.
-Lần chạy đầu tải mô hình CLIP (khoảng 600 MB) về máy.
-Người phụ trách: Hân
-"""
 import csv
 import shutil
 from collections import Counter
@@ -30,16 +13,15 @@ SCORES_FILE = DATA / "clip_scores.csv"
 THRESHOLD = 0.5
 BATCH_SIZE = 32
 
-# (loài, câu mô tả). Loài None = kiểu ảnh không dùng được. CLIP học chủ yếu bằng tiếng Anh nên câu viết tiếng Anh.
 PROMPTS = [
     ("daisy", "a photo of a daisy flower"),
     ("dandelion", "a photo of a yellow dandelion flower"),
-    ("dandelion", "a photo of a dandelion seed head"),     # bộ gốc có cả quả cầu lông trắng
+    ("dandelion", "a photo of a dandelion seed head"),
     ("roses", "a photo of a rose flower"),
     ("sunflowers", "a photo of a sunflower"),
     ("sunflowers", "a photo of a field of sunflowers"),
     ("tulips", "a photo of a tulip flower"),
-    ("tulips", "a photo of a field of tulips"),          # thiếu câu này, CLIP coi luống tulip là "luống vườn nhiều loài"
+    ("tulips", "a photo of a field of tulips"),
     (None, "a photo of a lawn or a grass field"),
     (None, "a photo of a garden bed with many different flowers"),
     (None, "a photo of a building, a street or a landscape"),
@@ -51,7 +33,6 @@ PROMPTS = [
 
 
 def score_images(model, processor, paths):
-    """Chấm từng ảnh. Trả danh sách (điểm của đúng loài, câu CLIP chọn nhiều nhất)."""
     texts = [text for _, text in PROMPTS]
     results = []
     for start in range(0, len(paths), BATCH_SIZE):
@@ -59,7 +40,7 @@ def score_images(model, processor, paths):
         images = [Image.open(path).convert("RGB") for path in batch]
         inputs = processor(text=texts, images=images, return_tensors="pt", padding=True)
         with torch.no_grad():
-            probs = model(**inputs).logits_per_image.softmax(dim=1)   # mỗi ảnh: xác suất của từng câu, tổng = 1
+            probs = model(**inputs).logits_per_image.softmax(dim=1)
 
         for path, p in zip(batch, probs.tolist()):
             flower = path.parent.name

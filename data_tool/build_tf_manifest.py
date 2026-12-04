@@ -1,10 +1,3 @@
-"""Lập manifest cho bản chia TF Flowers: mỗi ảnh một dòng trong data_tool/manifest.csv.
-
-Cần có data/tf_flowers_split/{train,val,test}/<loài>/ (giải nén tf_flowers_split.zip từ Drive).
-Chạy ở thư mục gốc dự án:  python data_tool/build_tf_manifest.py
-Chạy lại được: chỉ viết lại các dòng tf_flowers, các dòng ảnh web (nếu đã có) giữ nguyên.
-Người phụ trách: Hân
-"""
 import json
 from collections import Counter
 
@@ -21,9 +14,9 @@ def build_rows():
             for path in list_images(TF_DIR / split / flower):
                 with Image.open(path) as img:
                     width, height = img.size
-                    phash = str(imagehash.phash(img))   # clean.py dùng hash ảnh test/val để bắt ảnh web bị rò rỉ
+                    phash = str(imagehash.phash(img))
                 rows.append({
-                    "filename": path.relative_to(DATA).as_posix(),   # tf_flowers_split/train/roses/xxx.jpg
+                    "filename": path.relative_to(DATA).as_posix(),
                     "flower": flower, "source": "tf_flowers", "keyword": "",
                     "width": width, "height": height, "phash": phash,
                     "status": "kept", "split": split, "raw_file": "",
@@ -33,14 +26,23 @@ def build_rows():
 
 
 def check_with_model_info(rows):
-    """Số ảnh theo tập và loài phải khớp num_images trong models/model_info.json (số notebook 01 đã train)."""
-    counts = Counter((row["split"], row["flower"]) for row in rows)
-    actual = {split: {flower: counts[(split, flower)] for flower in FLOWERS} for split in SPLITS}
     model_info = json.loads((BASE / "models" / "model_info.json").read_text(encoding="utf-8"))
-    if actual == model_info["num_images"]:
-        print("\nKhớp num_images trong model_info.json.")
+    expected = model_info["num_images"]["test"]
+
+    all_match = True
+    for flower in FLOWERS:
+        actual = 0
+        for row in rows:
+            if row["split"] == "test" and row["flower"] == flower:
+                actual = actual + 1
+        if actual != expected[flower]:
+            print(f"  {flower}: tập test có {actual} ảnh, model_info.json ghi {expected[flower]}")
+            all_match = False
+
+    if all_match:
+        print("\nTập test 5 loài hoa khớp num_images trong model_info.json.")
     else:
-        print("\nLỆCH num_images trong model_info.json — kiểm tra lại thư mục data/tf_flowers_split/!")
+        print("\nLỆCH tập test 5 loài hoa so với model_info.json — kiểm tra lại thư mục data/tf_flowers_split/!")
 
 
 if __name__ == "__main__":

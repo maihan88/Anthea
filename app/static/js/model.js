@@ -83,7 +83,7 @@ function switchChart(type) {
   $('btnLoss').classList.toggle('active', type === 'loss');
 }
 
-function showConfusionMatrix(matrix, names) {
+function showConfusionMatrix(matrix, names, elementId) {
   let html = '<span></span>';
   for (const name of names) {
     html += `<span class="cm-head">${name}</span>`;
@@ -108,8 +108,54 @@ function showConfusionMatrix(matrix, names) {
       html += `<span class="cm-cell" style="background:${background};color:${color}" title="${formatPercent(ratio, 1)} của hàng">${value}</span>`;
     }
   }
-  $('cm').style.setProperty('--n', names.length);
-  $('cm').innerHTML = html;
+  $(elementId).style.setProperty('--n', names.length);
+  $(elementId).innerHTML = html;
+}
+
+const COMPARE_ROWS = [
+  ['test_accuracy', 'Test 6 lớp (TF test + Khác)'],
+  ['flower_test_accuracy', '5 loài hoa (TF test)'],
+  ['other_recall', 'Ảnh Khác nhận ra là Khác'],
+  ['web_test_accuracy', 'Ảnh thực tế (web test)'],
+  ['web_as_other', 'Ảnh thực tế bị đoán là Khác (càng thấp càng tốt)'],
+];
+
+function showComparison(comparison, names) {
+  if (!comparison) return;
+
+  let head = '<tr><th>Chỉ số</th>';
+  for (const model of comparison) {
+    head += `<th>${model.version}<br><span style="text-transform:none;letter-spacing:0;font-weight:400">${model.data}</span></th>`;
+  }
+  head += '</tr>';
+  $('compareHead').innerHTML = head;
+
+  let body = '';
+  for (const row of COMPARE_ROWS) {
+    const key = row[0];
+    const label = row[1];
+    body += `<tr><td>${label}</td>`;
+    for (const model of comparison) {
+      body += `<td class="mono">${formatPercent(model[key], 1)}</td>`;
+    }
+    body += '</tr>';
+  }
+  $('compareBody').innerHTML = body;
+
+  let cms = '';
+  for (let i = 0; i < comparison.length; i++) {
+    cms += `
+      <div class="col-lg-6 d-flex flex-column gap-3">
+        <span class="stat-label">Ma trận nhầm lẫn · ${comparison[i].version}</span>
+        <div id="compareCm${i}" class="cm-grid"></div>
+      </div>`;
+  }
+  $('compareCms').innerHTML = cms;
+
+  for (let i = 0; i < comparison.length; i++) {
+    showConfusionMatrix(comparison[i].confusion_matrix, names, 'compareCm' + i);
+  }
+  show('compareBox');
 }
 
 function showImageCounts(info, names) {
@@ -167,9 +213,10 @@ async function loadModelInfo() {
 
     showStats(info);
     showArchitecture(info.architecture);
-    showConfusionMatrix(info.confusion_matrix, names);
+    showConfusionMatrix(info.confusion_matrix, names, 'cm');
     showImageCounts(info, names);
     showF1(info, names);
+    showComparison(info.comparison, names);
     show('content');
     showTrainingChart(info);
   } catch (error) {
