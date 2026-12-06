@@ -174,9 +174,13 @@ def api_predict():
     if len(image_bytes) > MAX_IMAGE_SIZE:
         return jsonify(error="Ảnh vượt giới hạn 5 MB."), 400
 
+    version = request.form.get("version", model_service.DEFAULT_VERSION)
+    if version not in model_service.VERSIONS:
+        return jsonify(error=f"Không có mô hình {version}."), 400
+
     # Bước 2: mô hình đoán top 3, ví dụ [{"code": "roses", "confidence": 0.91}, ...]
     try:
-        top = model_service.predict(image_bytes)
+        top = model_service.predict(image_bytes, version)
     except ValueError:
         return jsonify(error="Không đọc được ảnh."), 400
 
@@ -196,7 +200,7 @@ def api_predict():
         return jsonify(error="Không tải được ảnh lên Cloudinary — kiểm tra mạng và CLOUDINARY_URL trong .env."), 500
 
     # Bước 5: lưu lịch sử = 1 dòng predictions + 3 dòng prediction_scores
-    info = model_service.get_model_info()
+    info = model_service.get_model_info(version)
     threshold = info["uncertain_threshold"]
     prediction = Prediction(
         flower=flowers[0],
@@ -234,6 +238,7 @@ def api_predict():
         threshold=threshold,
         uncertain=top[0]["confidence"] < threshold,
         history_id=prediction.id,
+        model_version=version,
     )
 
 

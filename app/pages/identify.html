@@ -48,6 +48,10 @@
               <div class="d-flex flex-column gap-1">
                 <div class="drop-title">Kéo &amp; thả ảnh hoa vào đây</div>
               </div>
+              <div class="seg">
+                <button id="btnV2" type="button" class="active">Mô hình v2 (mới)</button>
+                <button id="btnV1" type="button">Mô hình v1</button>
+              </div>
               <div class="d-flex gap-2 flex-wrap justify-content-center">
                 <button id="btnPick" type="button" class="btn btn-forest">Chọn ảnh từ máy</button>
                 <button id="btnSample" type="button" class="btn btn-line">Thử với ảnh mẫu</button>
@@ -78,7 +82,7 @@
             <div id="previewBar" class="preview-bar p-0 d-none">
               <div class="flex-grow-1 d-flex flex-column gap-1" style="min-width:160px">
                 <div id="previewName" class="preview-name"></div>
-                <div class="preview-meta"><span id="previewSize"></span> · sẵn sàng phân loại</div>
+                <div class="preview-meta"><span id="previewSize"></span> · <span id="previewModel"></span></div>
               </div>
               <button id="btnOther" type="button" class="btn btn-quiet">Chọn ảnh khác</button>
               <button id="btnClassify" type="button" class="btn btn-forest" style="--bs-btn-padding-x:26px">Phân loại</button>
@@ -99,7 +103,7 @@
             <div id="result" class="d-flex flex-column d-none" style="gap:20px">
               <div class="d-flex justify-content-between align-items-end gap-3 flex-wrap">
                 <div class="d-flex flex-column gap-1">
-                  <span class="eyebrow">Kết quả dự đoán</span>
+                  <span class="eyebrow">Kết quả dự đoán · <span id="resModel"></span></span>
                   <div id="resName" class="result-name"></div>
                   <div id="resEn" class="result-en"></div>
                 </div>

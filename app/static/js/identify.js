@@ -4,6 +4,13 @@ const STEPS = ['Resize 180×180 · chuẩn hoá 0–1', '4 khối Conv · trích
 const OTHER_CODE = 'other';
 
 let currentFile = null;
+let currentVersion = 'v2-khac';
+
+function chooseVersion(version) {
+  currentVersion = version;
+  $('btnV2').classList.toggle('active', version === 'v2-khac');
+  $('btnV1').classList.toggle('active', version === 'v1-khac');
+}
 
 function setVisible(id, visible) {
   if (visible) show(id);
@@ -53,6 +60,7 @@ function chooseFile(file) {
   $('previewImg').src = URL.createObjectURL(file);
   $('previewName').textContent = file.name;
   $('previewSize').textContent = formatSize(file.size);
+  $('previewModel').textContent = 'mô hình ' + currentVersion;
   $('fileTagName').textContent = file.name;
   setState('chosen');
 }
@@ -112,6 +120,7 @@ async function classify() {
 
   const formData = new FormData();
   formData.append('image', currentFile);
+  formData.append('version', currentVersion);
   const request = callApi('/api/predict', 'POST', formData);
 
   const lastStep = STEPS.length - 1;
@@ -135,6 +144,7 @@ async function classify() {
 function showResult(data) {
   const best = data.top[0];
 
+  $('resModel').textContent = 'mô hình ' + data.model_version;
   $('resName').textContent = best.name_vi;
   $('resPct').textContent = formatPercent(best.confidence);
   $('resTop3').innerHTML = top3Html(data.top, data.uncertain);
@@ -183,6 +193,12 @@ $('btnSample').onclick = pickSample;
 $('btnOther').onclick = reset;
 $('btnAgain').onclick = reset;
 $('btnClassify').onclick = classify;
+$('btnV2').onclick = function () {
+  chooseVersion('v2-khac');
+};
+$('btnV1').onclick = function () {
+  chooseVersion('v1-khac');
+};
 
 $('fileInput').onchange = function () {
   chooseFile($('fileInput').files[0]);

@@ -7,22 +7,29 @@ import tensorflow as tf
 from PIL import Image, UnidentifiedImageError
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+VERSIONS = ["v2-khac", "v1-khac"]
+DEFAULT_VERSION = "v2-khac"
 
 
-def read_json(filename):
-    path = MODELS_DIR / filename
+def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-CLASS_NAMES = read_json("class_names.json")
-MODEL_INFO = read_json("model_info.json")
-IMG_SIZE = MODEL_INFO["img_size"]
+CLASS_NAMES = read_json(MODELS_DIR / "class_names.json")
 
-model = tf.keras.models.load_model(MODELS_DIR / "flower_cnn.keras")
+models = {}
+model_infos = {}
+for version in VERSIONS:
+    folder = MODELS_DIR / version
+    info = read_json(folder / "model_info.json")
+    model = tf.keras.models.load_model(folder / "flower_cnn.keras")
 
-# Chạy thử một ảnh đen lúc bật web, để lần nhận diện đầu tiên của người dùng không bị chậm
-blank_image = np.zeros((1, IMG_SIZE[0], IMG_SIZE[1], 3), dtype="float32")
-model.predict(blank_image, verbose=0)
+    img_size = info["img_size"]
+    blank_image = np.zeros((1, img_size[0], img_size[1], 3), dtype="float32")
+    model.predict(blank_image, verbose=0)
+
+    models[version] = model
+    model_infos[version] = info
 
 
 def open_image(image_bytes):
@@ -38,10 +45,13 @@ def get_confidence(item):
     return item["confidence"]
 
 
-def predict(image_bytes, top_k=3):
+def predict(image_bytes, version=DEFAULT_VERSION, top_k=3):
+    model = models[version]
+    img_size = model_infos[version]["img_size"]
+
     image = open_image(image_bytes)
     pixels = np.asarray(image, dtype="float32")
-    pixels = tf.image.resize(pixels, IMG_SIZE)
+    pixels = tf.image.resize(pixels, img_size)
     batch = tf.expand_dims(pixels, axis=0)
     probs = model.predict(batch, verbose=0)[0]
 
@@ -52,5 +62,5 @@ def predict(image_bytes, top_k=3):
     return results[:top_k]
 
 
-def get_model_info():
-    return MODEL_INFO
+def get_model_info(version=DEFAULT_VERSION):
+    return model_infos[version]
