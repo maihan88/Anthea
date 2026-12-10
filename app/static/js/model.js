@@ -51,6 +51,9 @@ let trainingHistory = null;
 
 function showTrainingChart(info) {
   trainingHistory = info.history;
+  if (chart) chart.destroy();
+  $('btnAccuracy').classList.add('active');
+  $('btnLoss').classList.remove('active');
   $('epochInfo').textContent = `${info.epochs_trained} epoch · tốt nhất ở epoch ${info.best_epoch}`;
 
   const epochs = [];
@@ -121,7 +124,10 @@ const COMPARE_ROWS = [
 ];
 
 function showComparison(comparison, names) {
-  if (!comparison) return;
+  if (!comparison) {
+    hide('compareBox');
+    return;
+  }
 
   let head = '<tr><th>Chỉ số</th>';
   for (const model of comparison) {
@@ -202,9 +208,14 @@ function showF1(info, names) {
   $('f1Legend').textContent = `Mô hình ${info.version} · độ chính xác ${formatPercent(info.test_accuracy, 1)}`;
 }
 
-async function loadModelInfo() {
+async function loadModelInfo(version) {
+  $('btnV0').classList.toggle('active', version === 'v0-5lop');
+  $('btnV1').classList.toggle('active', version === 'v1-khac');
+  $('btnV2').classList.toggle('active', version === 'v2-khac');
+  hide('loadError');
+
   try {
-    const info = await callApi('/api/model-info');
+    const info = await callApi('/api/model-info?version=' + version);
 
     const names = [];
     for (const flower of info.flowers) {
@@ -227,4 +238,7 @@ async function loadModelInfo() {
 
 $('btnAccuracy').onclick = function () { switchChart('accuracy'); };
 $('btnLoss').onclick = function () { switchChart('loss'); };
-loadModelInfo();
+$('btnV0').onclick = function () { loadModelInfo('v0-5lop'); };
+$('btnV1').onclick = function () { loadModelInfo('v1-khac'); };
+$('btnV2').onclick = function () { loadModelInfo('v2-khac'); };
+loadModelInfo('v2-khac');

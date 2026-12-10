@@ -7,7 +7,7 @@ import tensorflow as tf
 from PIL import Image, UnidentifiedImageError
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
-VERSIONS = ["v2-khac", "v1-khac"]
+VERSIONS = ["v2-khac", "v1-khac", "v0-5lop"]
 DEFAULT_VERSION = "v2-khac"
 
 
@@ -48,6 +48,7 @@ def get_confidence(item):
 def predict(image_bytes, version=DEFAULT_VERSION, top_k=3):
     model = models[version]
     img_size = model_infos[version]["img_size"]
+    class_names = model_infos[version]["class_names"]
 
     image = open_image(image_bytes)
     pixels = np.asarray(image, dtype="float32")
@@ -56,8 +57,8 @@ def predict(image_bytes, version=DEFAULT_VERSION, top_k=3):
     probs = model.predict(batch, verbose=0)[0]
 
     results = []
-    for i in range(len(CLASS_NAMES)):
-        results.append({"code": CLASS_NAMES[i], "confidence": round(float(probs[i]), 4)})
+    for i in range(len(class_names)):
+        results.append({"code": class_names[i], "confidence": round(float(probs[i]), 4)})
     results.sort(key=get_confidence, reverse=True)
     return results[:top_k]
 

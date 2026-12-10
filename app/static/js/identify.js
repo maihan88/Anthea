@@ -8,8 +8,15 @@ let currentVersion = 'v2-khac';
 
 function chooseVersion(version) {
   currentVersion = version;
-  $('btnV2').classList.toggle('active', version === 'v2-khac');
+  $('btnV0').classList.toggle('active', version === 'v0-5lop');
   $('btnV1').classList.toggle('active', version === 'v1-khac');
+  $('btnV2').classList.toggle('active', version === 'v2-khac');
+
+  if (version === 'v0-5lop') {
+    STEPS[3] = 'Softmax · 5 loài hoa';
+  } else {
+    STEPS[3] = 'Softmax · 5 loài hoa + Khác';
+  }
 }
 
 function setVisible(id, visible) {
@@ -193,11 +200,14 @@ $('btnSample').onclick = pickSample;
 $('btnOther').onclick = reset;
 $('btnAgain').onclick = reset;
 $('btnClassify').onclick = classify;
-$('btnV2').onclick = function () {
-  chooseVersion('v2-khac');
+$('btnV0').onclick = function () {
+  chooseVersion('v0-5lop');
 };
 $('btnV1').onclick = function () {
   chooseVersion('v1-khac');
+};
+$('btnV2').onclick = function () {
+  chooseVersion('v2-khac');
 };
 
 $('fileInput').onchange = function () {
