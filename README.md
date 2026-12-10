@@ -4,7 +4,7 @@
 
 Website phân loại 5 loài hoa (cúc họa mi, bồ công anh, hồng, hướng dương, tulip) bằng mạng CNN tự xây với TensorFlow/Keras, giao diện Flask + MySQL.
 
-Đồ án Lập trình ứng dụng 2 – Nhóm 19: Nguyễn Ngọc Mai Hân, Hoàng Ngọc Gia Nghi.
+Đồ án Lập trình ứng dụng 2 – Nhóm 37: Nguyễn Ngọc Mai Hân, Hoàng Ngọc Gia Nghi.
 
 ## Cài đặt
 
