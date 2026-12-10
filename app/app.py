@@ -101,8 +101,13 @@ def api_flower(flower_id):
 
 @app.route("/api/model-info")
 def api_model_info():
+    version = request.args.get("version", model_service.DEFAULT_VERSION)
+    if version not in model_service.VERSIONS:
+        return jsonify(error=f"Không có mô hình {version}."), 400
+
     # Chép ra một dict mới rồi mới thêm "flowers", để không sửa vào thông tin gốc của mô hình
-    info = dict(model_service.get_model_info())
+    info = dict(model_service.get_model_info(version))
+    info["version"] = version
     flowers = []
     for code in info["class_names"]:
         flower = find_flower(code)
@@ -209,7 +214,7 @@ def api_predict():
         image_id=image_id,
         original_name=file.filename[:255],
         file_size=len(image_bytes),
-        model_version=info["version"],
+        model_version=version,
         threshold=threshold,
     )
     for i in range(len(top)):
