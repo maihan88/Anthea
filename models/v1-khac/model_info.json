@@ -23,7 +23,7 @@
     "Conv 64 + L2 + BN + Pool",
     "Conv 128 + L2 + BN + Pool",
     "GlobalAveragePooling",
-    "Dropout 0.2",
+    "Dropout 0.3",
     "Softmax 6"
   ],
   "num_images": {
