@@ -26,7 +26,7 @@ def build_rows():
 
 
 def check_with_model_info(rows):
-    model_info = json.loads((BASE / "models" / "model_info.json").read_text(encoding="utf-8"))
+    model_info = json.loads((BASE / "models" / "v2-khac" / "model_info.json").read_text(encoding="utf-8"))
     expected = model_info["num_images"]["test"]
 
     all_match = True
